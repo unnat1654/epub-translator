@@ -204,6 +204,8 @@ class TranslatorEngine():
                 pass
         except Exception:
             print(f'Translating epub: [{pcolors.FAIL} FAIL {pcolors.ENDC}]')
+            pool.terminate()
+            pool.join()
             raise
         pool.close()
         pool.join()
@@ -282,11 +284,9 @@ class TranslatorEngine():
     def multithreads_translate(self, text_list):
         results = []
         pool = ThreadPool(8)
-        try:
-            results = pool.map(self.translate_text, text_list)
-        except Exception:
-            print(f'Translating epub: [{pcolors.FAIL} FAIL {pcolors.ENDC}]')
-            raise
+        
+        results = pool.map(self.translate_text, text_list)
+
         pool.close()
         pool.join()
         return results
@@ -354,10 +354,24 @@ class TranslatorEngine():
 
     def start(self, file_path):
         self.get_epub_file_info(file_path)
-        if self.extract_epub():
+
+        try:
+            if not self.extract_epub():
+                raise RuntimeError("EPUB extraction failed")
+
             self.get_epub_html_path()
             self.multithreads_html_translate()
             self.zip_epub()
+
+        except Exception:
+            if os.path.exists(self.file_extracted_path):
+                shutil.rmtree(self.file_extracted_path)
+
+            epub_out = f"{self.file_extracted_path}.epub"
+            if os.path.exists(epub_out):
+                os.remove(epub_out)
+
+            raise
 
 
 if __name__ == "__main__":
@@ -367,9 +381,9 @@ if __name__ == "__main__":
                         version='epub-translator v%s' % tool_version)
     parser.add_argument('epub_file_path', type=str,
                         help='path to the epub file')
-    parser.add_argument('-l', '--lang', type=str, metavar='dest_lang',
+    parser.add_argument('-l', '--lang', '--language', type=str, metavar='dest_lang',
                         help='destination language')
-    parser.add_argument('-d', '--dict', type=str, metavar='dict_path',
+    parser.add_argument('-d', '--dict', '--dictionary', type=str, metavar='dict_path',
                         help='path to the translation dictionary')
     args = parser.parse_args()
 
@@ -377,14 +391,14 @@ if __name__ == "__main__":
 
     check_for_tool_updates()
 
-    if args.lang and args.lang not in LANGUAGES.keys():
-        print('Can not find destination language: ' + args.lang)
+    if args.language and args.language not in LANGUAGES.keys():
+        print('Can not find destination language: ' + args.language)
         sys.exit()
-    elif args.lang:
-        engine.dest_lang = args.lang
+    elif args.language:
+        engine.dest_lang = args.language
 
-    if args.dict:
-        translation_dict_file_path = args.dict.replace(
+    if args.dictionary:
+        translation_dict_file_path = args.dictionary.replace(
             '&', '').replace('\'', '').replace('\"', '').strip()
         engine.translation_dict_file_path = os.path.abspath(
             translation_dict_file_path)
