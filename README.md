@@ -7,15 +7,13 @@
 
   <h2 align="center">epub-translator</h2>
 
+  <p align="center"> 
+    Forked from quantrancse/epub-translator. Edited for error handling and initializer script.
+  </p>
   <p align="center">
     A tool for translating epub files to different languages using the Google Translate, with support for custom dictionaries.
     <br />
     <br />
-    <a href="https://rebrand.ly/epub-translator">Download</a>
-    ·
-    <a href="#screenshots">Screenshots</a>
-    ·
-    <a href="#script-usage">Script Usage</a>
   </p>
 </p>
 
@@ -48,13 +46,6 @@ A tool for translating epub files to different languages using the Google Transl
 * Support multiprocessing to speed up.
 * Auto checking the new tool version.
 
-<!-- GETTING STARTED -->
-## Getting Started
-
-Download the execution file below. Run and follow the instructions.
-
-**Windows**: [epub-translator.exe ~ 12MB](https://rebrand.ly/epub-translator)
-
 ### Custom Dictionary Usage
 The custom dictionary will replace the original translated text by Google Translate with your own text.
 * The custom dictionary is a `.txt` file with line by line in the format:  
@@ -69,8 +60,9 @@ The custom dictionary will replace the original translated text by Google Transl
 * bs4
 * lxml
 * tqdm
+* pyinstaller
 ```sh
-pip install google_trans_new requests bs4 lxml tqdm
+pip install google_trans_new requests bs4 lxml tqdm pyinstaller
 ```
 or
 ```sh
@@ -103,6 +95,7 @@ optional arguments:
 * The translated epub file will be named `[original_file]_translated.epub` and located in the same folder as the original epub file.
 * Suported destination languages are shown in `LANGUAGES` variable in the `epub-translator.py` file.
 * This tool uses autodetect source languages when translating. If you have a problem with it, contact me and maybe I will add the manual select source languages.
+* Changelog: Improved exception handling for failed cases, added a compile and initialize script.
 
 ## Screenshots
 ![Demo](images/screenshot.png)
@@ -134,6 +127,7 @@ Distributed under the MIT License. See [LICENSE][license-url] for more informati
 ## Contact
 
 * **Author** - [@quantrancse](https://quantrancse.github.io)
+* **Edited By** - [@unnat1654](https://github.com/unnat1654)
 
 <!-- MARKDOWN LINKS & IMAGES -->
 [python-shield]: https://img.shields.io/badge/python-3.9.6-brightgreen?style=flat-square
